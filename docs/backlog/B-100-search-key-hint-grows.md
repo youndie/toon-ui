@@ -1,6 +1,6 @@
 ---
 id: B-100
-title: "ToonSearchField: the key hint's plate grows to its text"
+title: "ToonSearchField: the key hint's plate grows to its text, and the sidebar's field takes a caller's focus"
 status: done
 priority: P1
 size: XS
@@ -9,7 +9,7 @@ epic: feature-components
 blocked_by: [B-71]
 ---
 
-# B-100 — ToonSearchField: the key hint's plate grows to its text
+# B-100 — ToonSearchField: the key hint's plate grows to its text, and the sidebar's field takes a caller's focus
 
 A request from pisar, which runs on Windows since 2026-12-01 and words its shortcut hints for the host: it passes
 `keyHint = "Ctrl+K"` to `ToonSidebar` and `"Ctrl+F"` to `ToonSearchField`. The plate [B-71](B-71-search-field.md) ported
@@ -20,10 +20,15 @@ is the design's `kbdW: 34` whatever `kbd` says, so «Ctrl+K» (12, bold) stood o
 - **Rejected:** the consumer shortening its hint, or drawing its own; a plate fixed wider for every hint, which moves
   the design's cells.
 
+- **The same consumer's second request** (pisar B-73): bind the shortcut the hint names, which needs a way to focus the
+  sidebar's field. `ToonSidebar` gave the caller none.
+
 - AC: «Ctrl+K» inside its plate with clear space on both sides, in every theme; «⌘K» on the design's 34 dp; no existing
   golden re-recorded; a mutant fixing the plate at 34 is caught. `ToonSidebar` passes its `keyHint` through, so it is
   covered by the same change.
-- Anchors: `toon-core/src/commonMain/kotlin/io/github/youndie/toon/component/ToonSearchField.kt`
+- AC (focus): a caller's `FocusRequester` focuses the sidebar's search field; when none is given nothing changes and no
+  golden moves; a mutant that does not apply it is caught.
+- Anchors: `toon-core/src/commonMain/kotlin/io/github/youndie/toon/component/ToonSearchField.kt`, `toon-core/src/commonMain/kotlin/io/github/youndie/toon/component/ToonSidebar.kt`
 
 ## Findings (2026-12-01)
 
@@ -46,3 +51,9 @@ is the design's `kbdW: 34` whatever `kbd` says, so «Ctrl+K» (12, bold) stood o
 - **Mutants**, each caught by `the hint's plate grows…`: the plate fixed at 34 (also the three `KeyHint` goldens, 2 %
   of pixels each, and `a hint as wide as the field…`); the outline at 34 with the label measured; the label's centre
   at 34; the input's room at 34.
+- **Focus.** `ToonSidebar(searchFocus: FocusRequester? = null)`, the last parameter, applied to the field's modifier.
+  `ToonSearchField` needs no parameter: a `Modifier.focusRequester` in its `modifier` reaches the input, since the
+  requester focuses the first focusable under it, and its KDoc says so. The test `the caller's searchFocus puts the
+  caret in the search field` starts with focus on a row, requests the field and types into it. A mutant that leaves the
+  requester off fails it (`assertIsFocused`). The ABI dump moves by the one parameter: the JVM name of `ToonSidebar`
+  changes, so a consumer recompiles against this version.
