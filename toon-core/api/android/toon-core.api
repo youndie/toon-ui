@@ -242,7 +242,7 @@ public final class io/github/youndie/toon/component/ToonSidebarItem {
 }
 
 public final class io/github/youndie/toon/component/ToonSidebarKt {
-	public static final fun ToonSidebar-S1kTVRY (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/util/List;Ljava/lang/String;Lio/github/youndie/toon/component/ToonSidebarRecording;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FLandroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/runtime/Composer;III)V
+	public static final fun ToonSidebar-MMpwHRk (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/util/List;Ljava/lang/String;Lio/github/youndie/toon/component/ToonSidebarRecording;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;FLandroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/ui/focus/FocusRequester;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class io/github/youndie/toon/component/ToonSidebarNav {

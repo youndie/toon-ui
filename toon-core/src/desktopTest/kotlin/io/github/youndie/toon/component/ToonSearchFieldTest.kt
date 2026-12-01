@@ -35,7 +35,9 @@ import io.github.youndie.toon.draw.EngineFrames.f
 import io.github.youndie.toon.draw.ToonTextStyle
 import io.github.youndie.toon.draw.rememberToonText
 import io.github.youndie.toon.theme.ToonTheme
+import io.github.youndie.toon.tokens.brightCel
 import io.github.youndie.toon.tokens.inkGouacheLight
+import io.github.youndie.toon.tokens.inkGouacheNight
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import java.awt.image.BufferedImage
@@ -66,7 +68,7 @@ class ToonSearchFieldTest {
                         ToonSearchFieldLook(
                             focus = o.f("focus") == 1f,
                             hv = o.f("hv")!!,
-                            keyHint = o.f("kbdW") == 34f,
+                            kbdW = o.f("kbdW")!!,
                         ),
                     ),
                 )
@@ -109,6 +111,86 @@ class ToonSearchFieldTest {
         assertEquals(276f - 38 - 84, parts("ink", true).inputWidth(276f))
         assertEquals(276f - 38 - 12, parts("ink", true, count = "").inputWidth(276f))
     }
+
+    @Test
+    fun `the hint's plate grows to a longer hint, and the design's hint keeps its 34 dp`() =
+        runComposeUiTest {
+            val w = 276f
+            val hints = listOf("⌘K", "Ctrl+K", "Ctrl+F", "Ctrl+Shift+F")
+            val themes = listOf(inkGouacheLight, inkGouacheNight, brightCel)
+            // Per theme: the plate's width and bounds, the hint's left and right, the input's end.
+            val seen = mutableMapOf<Pair<Int, String>, List<Float>>()
+            setContent {
+                themes.forEachIndexed { t, tokens ->
+                    ToonTheme(tokens) {
+                        val text = rememberToonText()
+                        val parts = toonSearchFieldParts("", false, "x", "")
+                        val bare = toonSearchFieldScene(tokens, w, ToonSearchFieldLook(kbdW = 0f)).layers.size
+                        for (hint in hints) {
+                            val kbdW = toonSearchFieldKeyHintWidth(hint, w, text)
+                            // The plate is what the scene draws past the bare box, as drawn.
+                            val plate =
+                                toonSearchFieldScene(tokens, w, ToonSearchFieldLook(kbdW = kbdW))
+                                    .layers
+                                    .drop(bare)
+                                    .map { it.path.getBounds().translate(it.dx, it.dy) }
+                            val label =
+                                toonSearchFieldLabels(tokens, w, hint, "", parts.copy(keyHint = true), kbdW, text)
+                                    .labels
+                                    .single()
+                            val half = text.measure(hint, label.style).size.width / 2f
+                            seen[t to hint] =
+                                listOf(
+                                    kbdW,
+                                    plate.minOf { it.left },
+                                    plate.maxOf { it.right },
+                                    label.x - half,
+                                    label.x + half,
+                                    INPUT_X + parts.inputWidth(w, kbdW) + 2 * INPUT_PAD,
+                                )
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+            assertEquals(themes.size * hints.size, seen.size)
+            println(
+                "key hint plates: " +
+                    seen.entries.joinToString { (k, v) ->
+                        "${k.first} «${k.second}» ${v[0]} dp, ${v[3] - v[1]}/${v[2] - v[4]} clear"
+                    },
+            )
+            for ((key, v) in seen) {
+                val (kbdW, plateLeft, plateRight, left, right, inputEnd) = v
+                val what = "theme ${key.first}, «${key.second}»: $v"
+                if (key.second == "⌘K") assertEquals(34f, kbdW, "the design's plate, $what")
+                // Clear of the plate's edges on both sides, by the same room to a dp: centred.
+                assertTrue(left - plateLeft >= 5f && plateRight - right >= 5f, "the hint inside its plate, $what")
+                assertTrue(kotlin.math.abs((left - plateLeft) - (plateRight - right)) <= 1.5f, "centred, $what")
+                assertTrue(inputEnd < plateLeft, "the input stops short of the plate, $what")
+            }
+            assertTrue(seen.getValue(0 to "Ctrl+K")[0] > 34f, "«Ctrl+K» grows the plate")
+        }
+
+    @Test
+    fun `a hint as wide as the field still leaves the input its edge`() =
+        runComposeUiTest {
+            var widths = emptyList<Float>()
+            setContent {
+                ToonTheme {
+                    val text = rememberToonText()
+                    widths =
+                        listOf(160f, 276f).map {
+                            toonSearchFieldKeyHintWidth("Ctrl+Alt+Shift+Meta+Hyper+Super+K", it, text)
+                        }
+                }
+            }
+            waitForIdle()
+            // The plate stops 7 dp short of the input's start, never past the magnifier.
+            assertEquals(listOf(160f - 38 - 9 - 7, 276f - 38 - 9 - 7), widths)
+        }
+
+    private operator fun <T> List<T>.component6(): T = this[5]
 
     @Test
     fun `Enter steps forward, Shift+Enter back, and Escape clears and leaves`() =

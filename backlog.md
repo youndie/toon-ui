@@ -64,7 +64,7 @@ public ([B-32](docs/backlog/B-32-public-repository-and-publishing.md)).
 | [B-90](docs/backlog/B-90-sidebar-empty-text-wraps-prettily.md) `[ ]` | The sidebar's empty text breaks its lines as the design's does | P2 | S | - |
 | [B-96](docs/backlog/B-96-release-0-1-0-on-central.md) `[?]` | Release toon-core 0.1.0 on Maven Central | P2 | XS | B-95, B-97, B-98, B-99 |
 
-## Closed (97)
+## Closed (98)
 
 **Goldens and references regenerate deterministically; the geometry matches within a measured tolerance; H1 has a measured verdict**
 
@@ -165,6 +165,7 @@ public ([B-32](docs/backlog/B-32-public-repository-and-publishing.md)).
 
 **The nine desktop components match their renderers in three themes; hover, focus and targets follow one rule**
 
+- [B-100](docs/backlog/B-100-search-key-hint-grows.md) `[x]` - ToonSearchField: the key hint's plate grows to its text, and the sidebar's field takes a caller's focus
 - [B-68](docs/backlog/B-68-vendor-the-desktop-design.md) `[x]` - Vendor the desktop components' design from the app project they were drawn in
 - [B-69](docs/backlog/B-69-pointer-and-keyboard-rule.md) `[x]` - One hover, focus and target rule for the whole kit
 - [B-70](docs/backlog/B-70-speaker-sticker.md) `[x]` - ToonSpeakerSticker: a speaker told apart by shape, colour and letter
