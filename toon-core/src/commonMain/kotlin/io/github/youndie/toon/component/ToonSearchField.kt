@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -119,17 +118,10 @@ public fun ToonSearchField(
                         toonSearchFieldLabels(tokens, w, keyHint, count, parts, kbdW, text),
                     text,
                 )
-                toonSearchFieldPlaceholder(tokens, placeholder, parts, text)?.let { label ->
-                    val room = parts.inputWidth(w, kbdW)
-                    val words = ToonScene(emptyList(), listOf(label))
-                    // The design lets a long placeholder run under the hint; the value stops at the
-                    // input's end, so the placeholder does too. Clipped only when it overruns, since a
-                    // clip moves letter edges.
-                    if (text.measure(label.text, label.style).size.width > room) {
-                        clipRect(label.x, 0f, label.x + room, H) { drawScene(words, text) }
-                    } else {
-                        drawScene(words, text)
-                    }
+                // The design lets a long placeholder run under the hint; the value stops at the
+                // input's end, so the placeholder does too, in an ellipsis (B-101).
+                toonSearchFieldPlaceholder(tokens, placeholder, parts, parts.inputWidth(w, kbdW), text)?.let {
+                    drawScene(ToonScene(emptyList(), listOf(it)), text)
                 }
             }
         }
@@ -339,12 +331,14 @@ private fun ToonTextRenderer.centred(
 
 /**
  * The placeholder where the design's HTML puts it: 40 dp in, where the value starts, centred on the
- * box. Null while there is a value, or no placeholder.
+ * box, and no wider than the input's [room]: a longer one ends in an ellipsis there, as a clip at the
+ * hint's plate cut a letter in half (B-101). Null while there is a value, or no placeholder.
  */
 internal fun toonSearchFieldPlaceholder(
     tokens: ToonTokens,
     placeholder: String,
     parts: ToonSearchFieldParts,
+    room: Float,
     text: ToonTextRenderer,
 ): ToonLabel? =
     if (!parts.placeholder || placeholder.isEmpty()) {
@@ -358,6 +352,7 @@ internal fun toonSearchFieldPlaceholder(
             1f,
             VALUE_STYLE,
             ToonAnchor.Start,
+            maxWidth = room,
         )
     }
 

@@ -347,6 +347,41 @@ class ToonSearchFieldTest {
         }
 
     @Test
+    fun `a narrow field ends its placeholder in an ellipsis short of a wide hint's plate`() =
+        runComposeUiTest {
+            // pisar's sidebar at its narrowest on Windows: a 230 dp field, «Ctrl+K», the design's placeholder.
+            val w = 230f
+            val p = Props(keyHint = "Ctrl+K")
+            var room = 0f
+            setContent {
+                ToonTheme(inkGouacheLight) {
+                    val text = rememberToonText()
+                    room =
+                        toonSearchFieldParts("", false, "Ctrl+K", "")
+                            .inputWidth(w, toonSearchFieldKeyHintWidth("Ctrl+K", w, text))
+                    ToonSearchField("", {}, p.placeholder, Modifier.testTag("f"), keyHint = p.keyHint, width = w.dp)
+                }
+            }
+
+            fun shot() = onNodeWithTag("f").captureToImage().toAwtImage()
+            val bare = shot()
+            p.placeholder = "Поиск по созвонам"
+            val ink = differ(shot(), bare)
+            assertTrue(ink.size > 100, "the placeholder drew")
+            val end = INPUT_X + INPUT_PAD + room
+            val right = ink.maxOf { it.first }
+            assertTrue(right < end, "the placeholder reached $right px, the input ends at $end")
+            assertTrue(right > end - 12, "it runs to the input's end: $right px of $end")
+            // The last 6 px of ink are the ellipsis's last dot, a few rows tall, not a letter cut in half.
+            val tail = ink.filter { it.first > right - 6 }.map { it.second }
+            val letters = ink.map { it.second }
+            assertTrue(
+                tail.max() - tail.min() <= 3,
+                "rows ${tail.min()}..${tail.max()} at the end, letters ${letters.min()}..${letters.max()}",
+            )
+        }
+
+    @Test
     fun `a mouse over the field fills it, focused it keeps its fill`() =
         runComposeUiTest {
             mainClock.autoAdvance = false
