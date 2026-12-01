@@ -19,6 +19,9 @@ import io.github.youndie.viddik.annotations.ViddikScreenshot
 // B-100: the key hint's plate grows to its text. The design's «⌘K» on its 34 dp plate over a Windows
 // consumer's «Ctrl+K» on a wider one, at the design's 276 dp, on the theme's stage. Goldens only:
 // the design draws «⌘K» alone, which the extension's frames hold.
+//
+// B-101: at 230 dp, the consumer's narrowest sidebar, the wider plate leaves the placeholder too little
+// room, and it ends in an ellipsis there instead of a letter cut by a clip.
 
 private const val PAD = 16
 private const val GAP = 12
@@ -49,3 +52,28 @@ fun SearchFieldKeyHintInkGouacheNight() = KeyHintCell(inkGouacheNight)
 @ViddikScreenshot(group = "SearchField", name = "KeyHint_BrightCel", width = W, height = H)
 @Composable
 fun SearchFieldKeyHintBrightCel() = KeyHintCell(brightCel)
+
+private const val NARROW = 230
+private const val NARROW_W = NARROW + 2 * PAD
+private const val NARROW_H = 40 + 2 * PAD
+
+@Composable
+private fun KeyHintNarrowCell(tokens: ToonTokens) {
+    ToonTheme(tokens) {
+        Column(Modifier.size(NARROW_W.dp, NARROW_H.dp).background(tokens.colors.stage).padding(PAD.dp)) {
+            ToonSearchField("", {}, "Поиск по созвонам", keyHint = "Ctrl+K", width = NARROW.dp)
+        }
+    }
+}
+
+@ViddikScreenshot(group = "SearchField", name = "KeyHintNarrow_InkGouacheLight", width = NARROW_W, height = NARROW_H)
+@Composable
+fun SearchFieldKeyHintNarrowInkGouacheLight() = KeyHintNarrowCell(inkGouacheLight)
+
+@ViddikScreenshot(group = "SearchField", name = "KeyHintNarrow_InkGouacheNight", width = NARROW_W, height = NARROW_H)
+@Composable
+fun SearchFieldKeyHintNarrowInkGouacheNight() = KeyHintNarrowCell(inkGouacheNight)
+
+@ViddikScreenshot(group = "SearchField", name = "KeyHintNarrow_BrightCel", width = NARROW_W, height = NARROW_H)
+@Composable
+fun SearchFieldKeyHintNarrowBrightCel() = KeyHintNarrowCell(brightCel)
