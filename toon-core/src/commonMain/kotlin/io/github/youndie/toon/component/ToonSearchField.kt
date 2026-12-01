@@ -74,6 +74,7 @@ import io.github.youndie.toon.type.withBacking
  * - Enter calls [onNext] with 1 and Shift+Enter with -1, to step through the matches; Escape clears
  *   the field and leaves it.
  *
+ * A `Modifier.focusRequester` in [modifier] reaches the input, so a caller's shortcut can focus it.
  * A mouse over it fills it, focus thickens its ink and rings it. The highlight of a match in the text
  * searched is not this component's.
  */

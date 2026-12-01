@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toAwtImage
@@ -19,11 +20,13 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -268,6 +271,36 @@ class ToonSidebarTest {
                 mainClock.advanceTimeBy(100)
             }
             assertEquals(listOf("b", "rec", "nav:settings"), picked)
+        }
+
+    @Test
+    fun `the caller's searchFocus puts the caret in the search field`() =
+        runComposeUiTest {
+            val searchFocus = FocusRequester()
+            var query by mutableStateOf("")
+            setContent {
+                ToonTheme(inkGouacheLight) {
+                    Box(Modifier.height(700.dp)) {
+                        ToonSidebar(
+                            groups,
+                            null,
+                            {},
+                            query,
+                            { query = it },
+                            keyHint = "Ctrl+K",
+                            searchFocus = searchFocus,
+                        )
+                    }
+                }
+            }
+            // Focus stands elsewhere first, as it would when the shortcut is pressed.
+            onNodeWithText("Weekly sync").requestFocus()
+            onNodeWithText("Weekly sync").assertIsFocused()
+            runOnIdle { searchFocus.requestFocus() }
+            val field = onNode(hasSetTextAction())
+            field.assertIsFocused()
+            field.performTextInput("ink")
+            assertEquals("ink", query, "typing after the shortcut goes into the search")
         }
 
     @Test

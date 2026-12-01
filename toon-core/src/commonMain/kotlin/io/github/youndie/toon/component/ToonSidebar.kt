@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -150,6 +152,8 @@ public class ToonSidebarNav(
  *   selected, no list row shows as selected. A selected row is a plate, not a colour alone.
  * - Up and Down move the keyboard focus from row to row, so Enter selects by keys alone.
  * - With nothing to list, [emptyTitle] and [emptyText] stand where the list would.
+ * - [searchFocus], when set, is the search field's: `requestFocus()` puts the caret in it, as the
+ *   shortcut [keyHint] names should; the caller binds that shortcut.
  *
  * A mouse over a row lays a plate under it, and over the recording lifts it; keyboard focus rings a
  * row. The recording's mark breathes on a 1.2 s cycle, and holds its full size with reduced motion.
@@ -174,6 +178,7 @@ public fun ToonSidebar(
     emptyText: String = "New items appear here.",
     width: Dp = 300.dp,
     listState: LazyListState = rememberLazyListState(),
+    searchFocus: FocusRequester? = null,
 ) {
     val tokens = Toon.tokens
     val c = tokens.colors
@@ -191,7 +196,9 @@ public fun ToonSidebar(
             query,
             onQuery,
             placeholder,
-            Modifier.offset(FIELD_X.dp, FIELD_Y.dp),
+            Modifier
+                .offset(FIELD_X.dp, FIELD_Y.dp)
+                .then(if (searchFocus != null) Modifier.focusRequester(searchFocus) else Modifier),
             count = count,
             keyHint = keyHint,
             width = (w - 2 * FIELD_X).dp,
