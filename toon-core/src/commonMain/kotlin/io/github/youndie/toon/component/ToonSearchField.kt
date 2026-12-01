@@ -309,7 +309,17 @@ internal fun toonSearchFieldScene(
         // The hint's plate: its radii and wobble are absolute, not the theme's.
         layers +=
             bodyLayers(
-                shapePoints(w - o.kbdW - KBD_END, KBD_TOP, o.kbdW, KBD_H, KBD_RADII, KBD_INSETS, .4f, sh.seed + 3402, 3f),
+                shapePoints(
+                    w - o.kbdW - KBD_END,
+                    KBD_TOP,
+                    o.kbdW,
+                    KBD_H,
+                    KBD_RADII,
+                    KBD_INSETS,
+                    .4f,
+                    sh.seed + 3402,
+                    3f,
+                ),
                 c.surfacePressed,
                 c,
                 shadow = 0f,

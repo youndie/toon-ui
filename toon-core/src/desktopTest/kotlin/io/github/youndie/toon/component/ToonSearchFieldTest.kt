@@ -154,7 +154,12 @@ class ToonSearchFieldTest {
             }
             waitForIdle()
             assertEquals(themes.size * hints.size, seen.size)
-            println("key hint plates: " + seen.entries.joinToString { (k, v) -> "${k.first} «${k.second}» ${v[0]} dp, ${v[3] - v[1]}/${v[2] - v[4]} clear" })
+            println(
+                "key hint plates: " +
+                    seen.entries.joinToString { (k, v) ->
+                        "${k.first} «${k.second}» ${v[0]} dp, ${v[3] - v[1]}/${v[2] - v[4]} clear"
+                    },
+            )
             for ((key, v) in seen) {
                 val (kbdW, plateLeft, plateRight, left, right, inputEnd) = v
                 val what = "theme ${key.first}, «${key.second}»: $v"
