@@ -69,7 +69,8 @@ import io.github.youndie.toon.type.withBacking
  *
  * - [count] — the matches, as the caller words it ("3 / 12") — shows only beside a value.
  * - [keyHint] — the shortcut that reaches the field, which the caller binds — shows only while the
- *   field is empty and unfocused; an empty hint shows nothing.
+ *   field is empty and unfocused; an empty hint shows nothing. Its plate is the design's 34 dp and
+ *   grows to a longer hint («Ctrl+K»), up to what leaves the field no room to type.
  * - Enter calls [onNext] with 1 and Shift+Enter with -1, to step through the matches; Escape clears
  *   the field and leaves it.
  *
@@ -95,6 +96,7 @@ public fun ToonSearchField(
     val focusManager = LocalFocusManager.current
     val w = width.value.coerceIn(MIN_W, MAX_W)
     val parts = toonSearchFieldParts(value, focused, keyHint, count)
+    val kbdW = if (parts.keyHint) toonSearchFieldKeyHintWidth(keyHint, w, text) else 0f
     val backing = Toon.fonts.bodyCyrillic
     val cyrillic =
         remember(backing) {
@@ -110,14 +112,14 @@ public fun ToonSearchField(
         Canvas(Modifier.fillMaxSize()) {
             // The engine draws in dp (research D5); the canvas is pixels (B-47).
             inDp {
-                val look = ToonSearchFieldLook(focus = focused, hv = hover.value, keyHint = parts.keyHint)
+                val look = ToonSearchFieldLook(focus = focused, hv = hover.value, kbdW = kbdW)
                 drawScene(
                     toonSearchFieldScene(tokens, w, look) +
-                        toonSearchFieldLabels(tokens, w, keyHint, count, parts, text),
+                        toonSearchFieldLabels(tokens, w, keyHint, count, parts, kbdW, text),
                     text,
                 )
                 toonSearchFieldPlaceholder(tokens, placeholder, parts, text)?.let { label ->
-                    val room = parts.inputWidth(w)
+                    val room = parts.inputWidth(w, kbdW)
                     val words = ToonScene(emptyList(), listOf(label))
                     // The design lets a long placeholder run under the hint; the value stops at the
                     // input's end, so the placeholder does too. Clipped only when it overruns, since a
@@ -149,7 +151,7 @@ public fun ToonSearchField(
             modifier =
                 Modifier
                     .offset(INPUT_X.dp)
-                    .size((parts.inputWidth(w) + 2 * INPUT_PAD).dp, H.dp)
+                    .size((parts.inputWidth(w, kbdW) + 2 * INPUT_PAD).dp, H.dp)
                     .onPreviewKeyEvent { e ->
                         if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                         when (e.key) {
@@ -191,13 +193,19 @@ internal data class ToonSearchFieldParts(
     /** A count is set, shown or not: the input keeps room for it, as `iw` does. */
     val countSet: Boolean,
 ) {
-    /** The design's `iw`: the input from 38 dp to the hint's plate, the count, or 12 dp short of the end. */
-    fun inputWidth(w: Float): Float =
+    /**
+     * The design's `iw`: the input from 38 dp to 7 dp short of the hint's plate [kbdW] wide (50 dp from
+     * the end for the design's plate), the count, or 12 dp short of the end.
+     */
+    fun inputWidth(
+        w: Float,
+        kbdW: Float = KBD_W,
+    ): Float =
         maxOf(
             0f,
             w - INPUT_X -
                 if (keyHint) {
-                    50f
+                    kbdW + KBD_END + KBD_GAP
                 } else if (countSet) {
                     84f
                 } else {
@@ -223,12 +231,29 @@ internal fun toonSearchFieldParts(
         countSet = count.isNotEmpty(),
     )
 
-/** What one frame of the box draws: `searchBox`'s `focus` and `ring`, `hv`, and `kbdW` 34 or 0. */
+/**
+ * What one frame of the box draws: `searchBox`'s `focus` and `ring`, `hv`, and `kbdW`, the hint's
+ * plate: the design's 34, wider for a longer hint ([toonSearchFieldKeyHintWidth]), 0 for none.
+ */
 internal data class ToonSearchFieldLook(
     val focus: Boolean = false,
     val hv: Float = 0f,
-    val keyHint: Boolean = !focus,
+    val kbdW: Float = if (focus) 0f else KBD_W,
 )
+
+/**
+ * The hint's plate for [keyHint] in a field [w] wide: [KBD_PAD] each side of its text, never under the
+ * design's 34 dp — so «⌘K» keeps the design's plate — and never so wide that the input has no room.
+ * The design's plate is 34 whatever its text (`kbdW: 34`), and «Ctrl+K» stood on its border (B-100).
+ */
+internal fun toonSearchFieldKeyHintWidth(
+    keyHint: String,
+    w: Float,
+    text: ToonTextRenderer,
+): Float =
+    (text.measure(keyHint, KBD_STYLE).size.width + 2 * KBD_PAD)
+        .coerceAtMost(w - INPUT_X - KBD_END - KBD_GAP)
+        .coerceAtLeast(KBD_W)
 
 /** The extension's `searchBox`: the box [w] dp wide and 40 tall, from its top left. */
 @OptIn(InternalToonApi::class)
@@ -279,11 +304,11 @@ internal fun toonSearchFieldScene(
                 },
         )
     layers += iconLayers(ToonIcons.Search, 11f, 9f, c.text, size = 22f)
-    if (o.keyHint) {
+    if (o.kbdW > 0f) {
         // The hint's plate: its radii and wobble are absolute, not the theme's.
         layers +=
             bodyLayers(
-                shapePoints(w - KBD_W - KBD_END, KBD_TOP, KBD_W, KBD_H, KBD_RADII, KBD_INSETS, .4f, sh.seed + 3402, 3f),
+                shapePoints(w - o.kbdW - KBD_END, KBD_TOP, o.kbdW, KBD_H, KBD_RADII, KBD_INSETS, .4f, sh.seed + 3402, 3f),
                 c.surfacePressed,
                 c,
                 shadow = 0f,
@@ -327,7 +352,7 @@ internal fun toonSearchFieldPlaceholder(
 
 /**
  * The count and the key hint where the design's HTML puts them, each centred as a flex row centres a
- * line: the count 12 dp from the end of the box, the hint in the middle of its 22 dp plate.
+ * line: the count 12 dp from the end of the box, the hint in the middle of its plate, [kbdW] × 22.
  */
 internal fun toonSearchFieldLabels(
     tokens: ToonTokens,
@@ -335,6 +360,7 @@ internal fun toonSearchFieldLabels(
     keyHint: String,
     count: String,
     parts: ToonSearchFieldParts,
+    kbdW: Float,
     text: ToonTextRenderer,
 ): ToonScene {
     val c = tokens.colors
@@ -355,7 +381,7 @@ internal fun toonSearchFieldLabels(
         labels +=
             ToonLabel(
                 keyHint,
-                w - KBD_END - KBD_W / 2,
+                w - KBD_END - kbdW / 2,
                 text.centred(keyHint, KBD_STYLE, KBD_TOP, KBD_H),
                 c.text,
                 1f,
@@ -381,8 +407,13 @@ private val VALUE_STYLE = ToonTextStyle(500, 15f)
 private val COUNT_STYLE = ToonTextStyle(600, 13f, tabular = true)
 private const val COUNT_END = 12f
 
-/** The key hint's plate: 34 × 22, 9 dp from the top and the end; its text 12, bold. */
+/**
+ * The key hint's plate: 34 × 22 at least, 9 dp from the top and the end, the input 7 dp short of it;
+ * its text 12, bold, at least 7 dp from either side (B-100: «⌘K» is 20 wide, so it keeps the 34).
+ */
 private const val KBD_W = 34f
+private const val KBD_GAP = 7f
+private const val KBD_PAD = 7f
 private const val KBD_H = 22f
 private const val KBD_TOP = 9f
 private const val KBD_END = 9f
