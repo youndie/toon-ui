@@ -1,7 +1,7 @@
 ---
 id: B-96
 title: "Release toon-core 0.1.0 on Maven Central"
-status: question
+status: done
 priority: P2
 size: XS
 stage: stage-4-product
@@ -35,3 +35,15 @@ or withdrawn, so the release is the owner's to start, after the verdict of pyati
 
 - AC: every coordinate answers on `repo1.maven.org`; a consumer with only `mavenCentral()` and `google()` resolves
   `io.github.youndie:toon-core:0.1.0` and builds the README's snippet; the head is 0.1.1.
+
+## Released (2026-12-03)
+
+The owner said yes on 2026-12-03 and pressed Publish on the portal after the staged deployment was read.
+
+- **Tag** `v0.1.0` on `2a813ff`, a `main` commit whose `check` and `publish` runs were green.
+- **Upload**: [sborka's `central.yaml` run](https://github.com/youndie/sborka/actions/runs/47145192584) on `macos-15`, `gate=false`; the run said the sources are identical
+  to the tag, signed and uploaded six publications, and left deployment `07fc8c83-65ff-4d11-8ab9-9b3820c4c738` staged as `USER_MANAGED`.
+- **What was read before Publish**: the snapshot built from the same commit — six coordinates, each with sources and
+  javadoc jars; POM with MIT, scm and developer; desktop classes 65; Compose `compile` scope; every dependency on
+  Central — and a scratch consumer on Java 21 that compiled the README's snippet and loaded the theme classes.
+- **After**: every coordinate answers on `repo1.maven.org`; the README installs from `mavenCentral()`; the head is 0.1.1.

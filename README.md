@@ -79,20 +79,21 @@ rather than switching everything off.
 
 ```kotlin
 repositories {
-    maven("https://reposilite.kotlin.website/snapshots") {
-        mavenContent { includeGroupAndSubgroups("io.github.youndie") }
-    }
+    mavenCentral()
+    google()
 }
 
 dependencies {
-    implementation("io.github.youndie:toon-core:0.1.0.<build>")
+    implementation("io.github.youndie:toon-core:0.1.0")
 }
 ```
 
-Every build of `main` publishes a version: `<head>.<build>`, where the head is the next release —
-`0.1.0.<build>` now. The latest is the last `<version>` in
+Releases are on Maven Central. Every build of `main` also publishes a version to
+`https://reposilite.kotlin.website/snapshots`: `<head>.<build>`, where the head is the next release —
+`0.1.1.<build>` now. The latest is the last `<version>` in
 [maven-metadata.xml](https://reposilite.kotlin.website/snapshots/io/github/youndie/toon-core/maven-metadata.xml).
-There is no release yet.
+A snapshot `0.1.0.<build>` sorts above the release `0.1.0`, so a build pinned to one is not offered the
+release by a dependency bot: move it by hand.
 
 ```kotlin
 ToonTheme(ToonThemes.InkGouacheLight) {
