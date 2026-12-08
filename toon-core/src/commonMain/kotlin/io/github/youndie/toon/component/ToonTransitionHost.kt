@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -89,21 +91,42 @@ public fun <S> ToonTransitionHost(
         while (state.running()) withFrameMillis { state.tick(it) }
     }
     // One movable composition per screen, so a screen moving between the frame's slots keeps its state.
-    val body by rememberUpdatedState(content)
-    val screens = remember { mutableMapOf<S, @Composable () -> Unit>() }
+    val body = rememberUpdatedState(content)
+    val screens = remember { ToonScreens(body) }
     val age = state.age()
     val from = state.from?.takeIf { age != null }
-    screens.keys.retainAll(setOf(state.current, from))
-    val screen = { s: S -> screens.getOrPut(s) { movableContentOf { body(s) } } }
+    screens.retain(state.current, from)
     ToonTransitionFrame(
         state.kind,
         age,
         reduce,
         origin,
         modifier,
-        from = from?.let(screen),
-        to = screen(state.current),
+        from = from?.let(screens::get),
+        to = screens[state.current],
     )
+}
+
+/**
+ * The host's screens, one movable composition each, kept for as long as the host remembers this:
+ * a screen's composition lives while it is the current one or the one leaving, and a screen that
+ * left is composed anew when it comes back. A map rather than a `remember` per screen because which
+ * screens there are changes with the target, and a composable cannot remember a varying set.
+ */
+private class ToonScreens<S>(
+    private val body: State<@Composable (S) -> Unit>,
+) {
+    private val made = mutableMapOf<S, @Composable () -> Unit>()
+
+    fun retain(
+        current: S,
+        from: S?,
+    ) {
+        made.keys.retainAll(setOf(current, from))
+    }
+
+    operator fun get(screen: S): @Composable () -> Unit =
+        made.getOrPut(screen) { movableContentOf { body.value(screen) } }
 }
 
 /** How long each transition plays, as the v1 page gives it: push 450 ms, scene 600, hole 460. */
@@ -316,58 +339,92 @@ internal fun ToonTransitionFrame(
     val colors = Toon.tokens.colors
     val density = LocalDensity.current.density
     BoxWithConstraints(modifier.clipToBounds()) {
-        val w = maxWidth.value
-        val h = maxHeight.value
-        val t = ageMs
-        if (t == null || from == null) {
-            to()
-            return@BoxWithConstraints
-        }
-        if (reduceMotion) {
-            val f = min(1f, t / REDUCED_FADE_MS)
-            Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1 - f }) { from() }
-            Box(Modifier.fillMaxSize().graphicsLayer { alpha = f }) { to() }
-            return@BoxWithConstraints
-        }
-        when (kind) {
-            ToonTransition.Push -> {
-                val a = toonPushAt(t, w)
-                // The engine's `translate(ax) scaleAbout(W, H/2)`: the old screen smeared from its right edge.
-                Box(
+        val layers =
+            if (ageMs == null || from == null) {
+                ToonFrameLayers()
+            } else {
+                toonFrameLayers(kind, ageMs, reduceMotion, origin, maxWidth.value, maxHeight.value, density, colors)
+            }
+        // Each screen is called at one place whatever plays, only its layer changing: a slot called
+        // from two branches is two places, and a screen that is not movable starts over between them.
+        val fromLayer = layers.from
+        if (fromLayer != null && from != null) Box(fromLayer) { from() }
+        layers.under?.let { Canvas(Modifier.fillMaxSize(), onDraw = it) }
+        Box(layers.to) { to() }
+        layers.over?.let { Canvas(Modifier.fillMaxSize(), onDraw = it) }
+    }
+}
+
+/**
+ * What one frame draws, bottom to top: the old screen's layer (null: the old screen is not shown),
+ * a drawing over it, the new screen's layer, and a drawing over both.
+ */
+private class ToonFrameLayers(
+    val from: Modifier? = null,
+    val under: (DrawScope.() -> Unit)? = null,
+    val to: Modifier = Modifier,
+    val over: (DrawScope.() -> Unit)? = null,
+)
+
+/** The layers of [kind] [t] ms in over a box [w] × [h] dp, [density] pixels to the dp. */
+private fun toonFrameLayers(
+    kind: ToonTransition,
+    t: Float,
+    reduceMotion: Boolean,
+    origin: Rect?,
+    w: Float,
+    h: Float,
+    density: Float,
+    colors: ToonColors,
+): ToonFrameLayers {
+    if (reduceMotion) {
+        val f = min(1f, t / REDUCED_FADE_MS)
+        return ToonFrameLayers(
+            from = Modifier.fillMaxSize().graphicsLayer { alpha = 1 - f },
+            to = Modifier.fillMaxSize().graphicsLayer { alpha = f },
+        )
+    }
+    return when (kind) {
+        ToonTransition.Push -> {
+            val a = toonPushAt(t, w)
+            // The engine's `translate(ax) scaleAbout(W, H/2)`: the old screen smeared from its right edge.
+            ToonFrameLayers(
+                from =
                     Modifier.fillMaxSize().graphicsLayer {
                         translationX = a.ax * density
                         scaleX = a.asx
                         transformOrigin = TransformOrigin(1f, .5f)
                     },
-                ) { from() }
-                Box(Modifier.fillMaxSize().graphicsLayer { translationX = a.bx * density }) { to() }
-            }
+                to = Modifier.fillMaxSize().graphicsLayer { translationX = a.bx * density },
+            )
+        }
 
-            ToonTransition.Scene -> {
-                val a = toonIrisAt(t)
-                val cx = origin?.center?.x ?: (w / 2)
-                val cy = origin?.center?.y ?: (h - 46)
-                // Both screens stay composed; the iris shows the old one until it has closed.
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (a.scene == 0) 1f else 0f }) { from() }
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (a.scene == 1) 1f else 0f }) { to() }
-                Canvas(
-                    Modifier.fillMaxSize(),
-                ) { inDp { drawToonIris(colors, a.k, sizeDp.width, sizeDp.height, cx, cy) } }
-            }
+        ToonTransition.Scene -> {
+            val a = toonIrisAt(t)
+            val cx = origin?.center?.x ?: (w / 2)
+            val cy = origin?.center?.y ?: (h - 46)
+            // Both screens stay composed; the iris shows the old one until it has closed.
+            ToonFrameLayers(
+                from = Modifier.fillMaxSize().graphicsLayer { alpha = if (a.scene == 0) 1f else 0f },
+                to = Modifier.fillMaxSize().graphicsLayer { alpha = if (a.scene == 1) 1f else 0f },
+                over = { inDp { drawToonIris(colors, a.k, sizeDp.width, sizeDp.height, cx, cy) } },
+            )
+        }
 
-            ToonTransition.Hole -> {
-                val card = origin ?: Rect(14f, 82f, 14f + (w - 28), 82f + 46)
-                val grow = toonHoleGrow(card.left, card.top, card.width, card.height, w, h)
-                val cut = toonHoleCut(t, card.left, card.top, card.width, card.height, grow)
-                // The new screen shows through the cut, and whole once the hole has covered the box (B-57).
-                val covered = t >= HOLE_COVERED_MS
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (covered) 0f else 1f }) { from() }
-                Canvas(Modifier.fillMaxSize()) {
+        ToonTransition.Hole -> {
+            val card = origin ?: Rect(14f, 82f, 14f + (w - 28), 82f + 46)
+            val grow = toonHoleGrow(card.left, card.top, card.width, card.height, w, h)
+            val cut = toonHoleCut(t, card.left, card.top, card.width, card.height, grow)
+            // The new screen shows through the cut, and whole once the hole has covered the box (B-57).
+            val covered = t >= HOLE_COVERED_MS
+            ToonFrameLayers(
+                from = Modifier.fillMaxSize().graphicsLayer { alpha = if (covered) 0f else 1f },
+                under = {
                     inDp {
                         cut?.let { drawScene(toonHoleEdgeScene(colors, it)) }
                     }
-                }
-                Box(
+                },
+                to =
                     Modifier.fillMaxSize().graphicsLayer {
                         alpha = if (covered || cut != null) 1f else 0f
                         if (cut != null) {
@@ -375,11 +432,8 @@ internal fun ToonTransitionFrame(
                             shape = ToonPolygonShape(cut.cut)
                         }
                     },
-                ) { to() }
-                Canvas(Modifier.fillMaxSize()) {
-                    inDp { drawScene(toonHoleStarsScene(colors, t, card.left, card.top, card.width)) }
-                }
-            }
+                over = { inDp { drawScene(toonHoleStarsScene(colors, t, card.left, card.top, card.width)) } },
+            )
         }
     }
 }
