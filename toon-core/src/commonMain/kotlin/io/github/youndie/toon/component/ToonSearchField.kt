@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,9 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +53,6 @@ import io.github.youndie.toon.interaction.rememberToonHoverState
 import io.github.youndie.toon.interaction.toonHoverable
 import io.github.youndie.toon.theme.Toon
 import io.github.youndie.toon.tokens.ToonTokens
-import io.github.youndie.toon.type.withBacking
 
 // A port of the desktop extension's `searchBox` and of `ToonSearchField.dc.html` (B-71, research
 // §1.8): the renderer draws the box, the magnifier and the key hint's plate; the words — the
@@ -98,15 +95,8 @@ public fun ToonSearchField(
     val parts = toonSearchFieldParts(value, focused, keyHint, count)
     val kbdW = if (parts.keyHint) toonSearchFieldKeyHintWidth(keyHint, w, text) else 0f
     val backing = Toon.fonts.bodyCyrillic
-    val cyrillic =
-        remember(backing) {
-            VisualTransformation {
-                TransformedText(
-                    withBacking(it.text, backing, VALUE_STYLE.size, VALUE_STYLE.weight),
-                    OffsetMapping.Identity,
-                )
-            }
-        }
+    val cyrillic = remember(backing) { CyrillicBacking(backing, VALUE_STYLE) }
+    val field = rememberControlledText(value, onValueChange)
 
     Box(modifier.size(w.dp, H.dp).toonHoverable(hover)) {
         Canvas(Modifier.fillMaxSize()) {
@@ -126,9 +116,9 @@ public fun ToonSearchField(
             }
         }
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
+            state = field.state,
+            inputTransformation = field.input,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle =
                 TextStyle(
                     fontFamily = Toon.fonts.body,
@@ -139,7 +129,7 @@ public fun ToonSearchField(
             // The pointer page draws the focused field's caret in `primary`.
             cursorBrush = SolidColor(tokens.colors.primary),
             // Typed Cyrillic is drawn in the face that backs the body face (B-35), as every label is.
-            visualTransformation = cyrillic,
+            outputTransformation = cyrillic,
             interactionSource = interaction,
             modifier =
                 Modifier
@@ -168,7 +158,7 @@ public fun ToonSearchField(
                         contentDescription = placeholder
                         if (parts.count) stateDescription = count
                     },
-            decorationBox = { inner ->
+            decorator = { inner ->
                 Box(
                     Modifier.fillMaxHeight().padding(horizontal = INPUT_PAD.dp),
                     contentAlignment = Alignment.CenterStart,
