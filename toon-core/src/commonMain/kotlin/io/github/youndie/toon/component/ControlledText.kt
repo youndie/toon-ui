@@ -10,6 +10,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.text.TextRange
 import io.github.youndie.toon.draw.ToonTextStyle
 import io.github.youndie.toon.type.ToonBackingFace
 import io.github.youndie.toon.type.withBacking
@@ -35,7 +36,8 @@ internal fun rememberControlledText(
     value: String,
     onValueChange: (String) -> Unit,
 ): ControlledText {
-    val state = remember { TextFieldState(value) }
+    // The caret starts where the value-based field started it: before the text.
+    val state = remember { TextFieldState(value, TextRange.Zero) }
     val current = rememberUpdatedState(onValueChange)
     val controlled = remember(state) { ControlledText(state, ReportEdits(current)) }
     // Read in composition on purpose: an edit the caller did not take changes the text and not the
