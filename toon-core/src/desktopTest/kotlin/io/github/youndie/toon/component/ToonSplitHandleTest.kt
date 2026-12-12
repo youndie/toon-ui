@@ -209,8 +209,8 @@ class ToonSplitHandleTest {
             val actions = node.config[SemanticsActions.CustomActions]
             assertEquals(listOf("Move left", "Move right"), actions.map { it.label })
             runOnIdle {
-                actions[1].action()
-                actions[0].action()
+                assertTrue(actions[1].action())
+                assertTrue(actions[0].action())
             }
             assertEquals(listOf("start", "drag 8.0", "end", "start", "drag -8.0", "end"), calls.log)
         }

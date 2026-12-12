@@ -265,7 +265,7 @@ class ToonMenuTest {
                     .getOrNull(SemanticsActions.CustomActions)
                     .orEmpty()
             assertEquals(listOf("Edit", "Share", "Delete"), actions.map { it.label })
-            actions[2].action()
+            assertTrue(actions[2].action())
             assertEquals(listOf(0, 2, 1, 2), heard)
         }
     }
