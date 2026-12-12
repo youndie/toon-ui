@@ -133,9 +133,15 @@ public fun ToonSplitHandle(
                     var dx = 0f
                     try {
                         drag(down.id) { change ->
-                            dx += change.positionChange().x / density
+                            val step = change.positionChange().x / density
                             change.consume()
-                            move(dx)
+                            // Compose 1.13 also delivers a move when the handle itself is laid out
+                            // somewhere else under a still pointer; it carries no distance, and the
+                            // caller hears only distances that changed.
+                            if (step != 0f) {
+                                dx += step
+                                move(dx)
+                            }
                         }
                     } finally {
                         dragging = false
