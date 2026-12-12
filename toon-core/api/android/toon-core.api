@@ -1,18 +1,6 @@
 public abstract interface annotation class io/github/youndie/toon/InternalToonApi : java/lang/annotation/Annotation {
 }
 
-public final class io/github/youndie/toon/component/ComposableSingletons$ToonSearchFieldKt {
-	public static final field INSTANCE Lio/github/youndie/toon/component/ComposableSingletons$ToonSearchFieldKt;
-	public fun <init> ()V
-	public final fun getLambda$-738749767$io_github_youndie_toon_core ()Lkotlin/jvm/functions/Function3;
-}
-
-public final class io/github/youndie/toon/component/ComposableSingletons$ToonTitleBarKt {
-	public static final field INSTANCE Lio/github/youndie/toon/component/ComposableSingletons$ToonTitleBarKt;
-	public fun <init> ()V
-	public final fun getLambda$417355476$io_github_youndie_toon_core ()Lkotlin/jvm/functions/Function3;
-}
-
 public final class io/github/youndie/toon/component/ToonBadgeKt {
 	public static final fun ToonBadge (ILandroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 }
@@ -755,12 +743,6 @@ public final class io/github/youndie/toon/interaction/ToonPressKt {
 public final class io/github/youndie/toon/interaction/ToonPressState {
 	public static final field $stable I
 	public final fun getProgress ()F
-}
-
-public final class io/github/youndie/toon/theme/ComposableSingletons$ToonStageKt {
-	public static final field INSTANCE Lio/github/youndie/toon/theme/ComposableSingletons$ToonStageKt;
-	public fun <init> ()V
-	public final fun getLambda$1267807336$io_github_youndie_toon_core ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class io/github/youndie/toon/theme/Toon {

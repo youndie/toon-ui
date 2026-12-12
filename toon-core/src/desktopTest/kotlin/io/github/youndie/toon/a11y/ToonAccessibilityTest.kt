@@ -236,7 +236,7 @@ class ToonAccessibilityTest {
             val c = onNodeWithTag("it").fetchSemanticsNode().config
             assertEquals(Role.Button, c.getOrNull(SemanticsProperties.Role))
             val dismiss = c.getOrNull(SemanticsActions.CustomActions)?.single { it.label == "Dismiss" }
-            assertNotNull(dismiss).action()
+            assertTrue(assertNotNull(dismiss).action())
             mainClock.advanceTimeBy(2_000)
             waitForIdle()
         }

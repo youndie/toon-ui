@@ -2,6 +2,7 @@ package io.github.youndie.toon.theme
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -13,6 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
@@ -35,8 +37,14 @@ import kotlin.test.assertTrue
  * of the stage is exactly one texel of the bundled tile, which CI's `stage-x86` job also checks on a
  * Linux x86 runner; and `stageTexture = false` draws it flat, the guarantee for a consumer's goldens.
  */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
 class ToonStageSamplingTest {
+    init {
+        // Compose 1.13 makes an ImageBitmap through the graphics a Compose test or window registers; the frames
+        // drawn here may come before any such test in this JVM (CI's `stage-x86` runs this class alone).
+        registerSkikoComposeImplementation()
+    }
+
     private fun tile(name: String) = ImageIO.read(File("src/commonMain/composeResources/drawable/$name.png"))
 
     private fun stage(

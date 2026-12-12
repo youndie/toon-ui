@@ -208,7 +208,7 @@ class ToonPullToRefreshTest {
                     .orEmpty()
                     .single()
             assertEquals("Refresh", action.label)
-            action.action()
+            assertTrue(action.action())
             assertEquals(2, refreshes, "a screen reader refreshes without the drag")
         }
     }

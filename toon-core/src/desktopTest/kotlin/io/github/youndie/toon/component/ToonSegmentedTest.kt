@@ -133,7 +133,7 @@ class ToonSegmentedTest {
                     .getOrNull(SemanticsActions.CustomActions)
                     .orEmpty()
             assertEquals(labels, actions.map { it.label })
-            actions[0].action()
+            assertTrue(actions[0].action())
             assertEquals(listOf(2, 1, 0), heard)
         }
     }

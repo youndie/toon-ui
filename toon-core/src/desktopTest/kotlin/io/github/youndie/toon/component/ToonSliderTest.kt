@@ -119,7 +119,7 @@ class ToonSliderTest {
             waitForIdle()
             // (220 − 14) / 272 = .76, snapped to the stop at .75.
             assertEquals(.75f, v)
-            onNodeWithTag("slider").performSemanticsAction(SemanticsActions.SetProgress) { it(.3f) }
+            onNodeWithTag("slider").performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(.3f)) }
             assertEquals(.25f, v)
         }
     }
