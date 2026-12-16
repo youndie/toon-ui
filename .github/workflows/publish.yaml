@@ -13,6 +13,18 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    # A hand-started publish may run elsewhere and skip the check, for when GitHub has no macOS
+    # capacity (2026-12-16: jobs dropped as "not acquired by Runner of type hosted"). Off the Mac the
+    # iOS targets are not built, so that snapshot carries desktop, Android and wasm only.
+    inputs:
+      runner:
+        description: The runner to publish on.
+        default: macos-latest
+        type: string
+      check:
+        description: Run `check` before the publish.
+        default: true
+        type: boolean
 
 jobs:
   publish:
@@ -21,10 +33,10 @@ jobs:
       # macOS for two reasons. The check before the publish is the whole gate, and its goldens are a
       # claim about the Mac's rasteriser. And a multiplatform module publishes its root and every
       # target from one host.
-      runner: macos-latest
+      runner: ${{ inputs.runner || 'macos-latest' }}
       konan-cache: true
       # In a step of its own, before the publish: a publish is the one step that cannot be taken back.
-      check: check
+      check: ${{ (github.event_name != 'workflow_dispatch' || inputs.check) && 'check' || '' }}
       tasks: publishAllPublicationsToWipRepository
       test-results: true
       # The root only: a consumer names the root, and its module metadata sends Gradle to the
