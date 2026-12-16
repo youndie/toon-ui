@@ -801,7 +801,7 @@ internal data class ToonTurnLink(
 )
 
 /** The link's wavy underline in `primary`, 2 dp thick, 5 dp under the baseline, as Chrome draws a `wavy` decoration. */
-private fun toonWavyUnderline(
+internal fun toonWavyUnderline(
     x: Float,
     baseline: Float,
     w: Float,
@@ -993,10 +993,10 @@ private const val MARK_SPREAD = 2f
 private const val MARK_RING = 2f
 
 /** The link's underline: 2 dp thick, 5 dp under the baseline; the wave's length and height. */
-private const val LINK_UNDERLINE = 2f
-private const val LINK_OFFSET = 5f
-private const val LINK_WAVE = 8f
-private const val LINK_AMP = 1.5f
+internal const val LINK_UNDERLINE = 2f
+internal const val LINK_OFFSET = 5f
+internal const val LINK_WAVE = 8f
+internal const val LINK_AMP = 1.5f
 
 /** The menu: 272 dp wide, 4 dp from the end and 46 from the top; it rolls up in 160 ms. */
 private const val MENU_W = 272f
