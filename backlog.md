@@ -63,7 +63,7 @@ public ([B-32](docs/backlog/B-32-public-repository-and-publishing.md)).
 |---|---|---|---|---|
 | [B-90](docs/backlog/B-90-sidebar-empty-text-wraps-prettily.md) `[ ]` | The sidebar's empty text breaks its lines as the design's does | P2 | S | - |
 
-## Closed (100)
+## Closed (101)
 
 **Goldens and references regenerate deterministically; the geometry matches within a measured tolerance; H1 has a measured verdict**
 
@@ -167,6 +167,7 @@ public ([B-32](docs/backlog/B-32-public-repository-and-publishing.md)).
 
 - [B-100](docs/backlog/B-100-search-key-hint-grows.md) `[x]` - ToonSearchField: the key hint's plate grows to its text, and the sidebar's field takes a caller's focus
 - [B-101](docs/backlog/B-101-search-placeholder-ellipsis.md) `[x]` - ToonSearchField: a placeholder crowded by a wide key hint ends in an ellipsis
+- [B-102](docs/backlog/B-102-panel-fill-shadow-radii.md) `[x]` - ToonPanel takes the sheet's options: a fill, a shadow, radii, and no rim
 - [B-68](docs/backlog/B-68-vendor-the-desktop-design.md) `[x]` - Vendor the desktop components' design from the app project they were drawn in
 - [B-69](docs/backlog/B-69-pointer-and-keyboard-rule.md) `[x]` - One hover, focus and target rule for the whole kit
 - [B-70](docs/backlog/B-70-speaker-sticker.md) `[x]` - ToonSpeakerSticker: a speaker told apart by shape, colour and letter
