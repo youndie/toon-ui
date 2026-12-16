@@ -72,6 +72,7 @@ The library's own, which no design file draws:
 | `ToonTransitionHost` | [ToonTransitionHost.kt](../toon-core/src/commonMain/kotlin/io/github/youndie/toon/component/ToonTransitionHost.kt) | the screen transitions of the v1 page: push, scene change, hole in the wall | [B-44](backlog/B-44-screen-transitions.md) |
 | `ToonPullToRefreshBox` | [ToonPullToRefresh.kt](../toon-core/src/commonMain/kotlin/io/github/youndie/toon/component/ToonPullToRefresh.kt) | pull-to-refresh over content: the content pulled down, the band in the gap above it | [B-64](backlog/B-64-pull-to-refresh-holds-content.md) |
 | `ToonText` | [ToonText.kt](../toon-core/src/commonMain/kotlin/io/github/youndie/toon/theme/ToonText.kt) | a consumer's own text in a step of the type scale, its Cyrillic in the theme's backing faces | [B-82](backlog/B-82-public-text-with-the-cyrillic-backing.md) |
+| `ToonLink` | [ToonLink.kt](../toon-core/src/commonMain/kotlin/io/github/youndie/toon/component/ToonLink.kt) | a word that acts: the wavy underline the desktop screens write in running text, its own goldens | [B-103](backlog/B-103-link.md) |
 
 Its modifiers, for a consumer's own composables:
 

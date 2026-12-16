@@ -57,7 +57,8 @@ class ToonLinkTest {
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(2f)) {
                     ToonTheme {
-                        Box(Modifier.background(Color.White).padding(10.dp).testTag("frame")) {
+                        // The tag before the padding: the frame holds 10 dp round the link, where a line too long shows.
+                        Box(Modifier.testTag("frame").background(Color.White).padding(10.dp)) {
                             ToonLink("Отменить", {}, color = Color.Black, underline = line)
                         }
                     }

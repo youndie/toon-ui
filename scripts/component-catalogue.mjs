@@ -90,6 +90,7 @@ const OWN = {
   ToonTransitionHost: ['the screen transitions of the v1 page: push, scene change, hole in the wall', 'B-44'],
   ToonPullToRefreshBox: ['pull-to-refresh over content: the content pulled down, the band in the gap above it', 'B-64'],
   ToonText: ['a consumer\'s own text in a step of the type scale, its Cyrillic in the theme\'s backing faces', 'B-82'],
+  ToonLink: ['a word that acts: the wavy underline the desktop screens write in running text, its own goldens', 'B-103'],
 };
 // The library's public modifiers, for a consumer's own composables, with the item that made each.
 const MODIFIERS = {
