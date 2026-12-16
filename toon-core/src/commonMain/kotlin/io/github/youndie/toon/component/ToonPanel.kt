@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.unit.Dp
 import io.github.youndie.toon.InternalToonApi
 import io.github.youndie.toon.draw.ToonRadii
 import io.github.youndie.toon.draw.ToonScene
@@ -33,24 +35,47 @@ import io.github.youndie.toon.tokens.ToonTokens
  * shadow (6 dp in Ink & Gouache) and the outline's wobble reach past the box at the end and bottom, as
  * the design's drawing does, so leave that much room beside it. The panel itself takes no input and says
  * nothing to accessibility: it is a surface, not a control.
+ *
+ * The design's other panels are the same `sheet` called with options (B-102): [fill] is the body's
+ * colour, the theme's paper when unspecified (a banner fills it with a chip's or a warning's colour);
+ * [shadow] is the hard shadow's offset, the theme's one step deeper when unspecified, and no shadow at
+ * zero; [radii] are the four corners before the theme's radius scale; [rim] is the light band under the
+ * outline, which the engine's `noRim` leaves out (a small tile, a dot).
  */
 @Composable
 public fun ToonPanel(
     modifier: Modifier = Modifier,
     seed: Int = 0,
+    fill: Color = Color.Unspecified,
+    shadow: Dp = Dp.Unspecified,
+    radii: ToonRadii = ToonPanelRadii,
+    rim: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val tokens = Toon.tokens
     Box(
         modifier.drawWithCache {
             // The engine draws in dp (research D5); the canvas is pixels (B-47). The scene is built
-            // again only when the size, the theme or the seed changes.
-            val scene = toonPanelScene(tokens, size.width / density, size.height / density, seed)
+            // again only when the size, the theme or one of the options changes.
+            val scene =
+                toonPanelScene(
+                    tokens,
+                    size.width / density,
+                    size.height / density,
+                    seed,
+                    radii,
+                    if (shadow == Dp.Unspecified) tokens.shape.shadow + ToonStroke.SHADOW_L_EXTRA else shadow.value,
+                    fill.takeOrElse { tokens.colors.surface },
+                    rim,
+                )
             onDrawBehind { inDp { drawScene(scene) } }
         },
         content = content,
     )
 }
+
+/** The extension's `sheet` radii, `[20, 14, 24, 16]`, before the theme's radius scale: [ToonPanel]'s default. */
+public val ToonPanelRadii: ToonRadii = ToonRadii(20f, 14f, 24f, 16f)
 
 /**
  * The extension's `sheet`: a body [w] by [h] dp at the origin with the renderer's [radii] scaled by the
@@ -67,6 +92,7 @@ internal fun toonPanelScene(
     radii: ToonRadii = PANEL_RADII,
     shadow: Float = tokens.shape.shadow + ToonStroke.SHADOW_L_EXTRA,
     fill: Color = tokens.colors.surface,
+    rim: Boolean = true,
 ): ToonScene {
     val sh = tokens.shape
     val rs = sh.radiusScale
@@ -77,11 +103,12 @@ internal fun toonPanelScene(
             fill,
             tokens.colors,
             shadow,
+            rim = if (rim) tokens.colors.rim else null,
         ),
         emptyList(),
     )
 }
 
 /** The renderer's literals: its default radii, and the seed offset of its wobble. */
-private val PANEL_RADII = ToonRadii(20f, 14f, 24f, 16f)
+private val PANEL_RADII = ToonPanelRadii
 private const val PANEL_SEED = 3800

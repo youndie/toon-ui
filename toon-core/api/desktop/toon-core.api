@@ -154,7 +154,8 @@ public final class io/github/youndie/toon/component/ToonNavigationDrawerKt {
 }
 
 public final class io/github/youndie/toon/component/ToonPanelKt {
-	public static final fun ToonPanel (Landroidx/compose/ui/Modifier;ILkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ToonPanel-jb-40ds (Landroidx/compose/ui/Modifier;IJFLio/github/youndie/toon/draw/ToonRadii;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun getToonPanelRadii ()Lio/github/youndie/toon/draw/ToonRadii;
 }
 
 public final class io/github/youndie/toon/component/ToonProgressKind : java/lang/Enum {
