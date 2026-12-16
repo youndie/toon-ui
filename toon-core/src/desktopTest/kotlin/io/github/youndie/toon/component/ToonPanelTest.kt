@@ -33,9 +33,11 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import io.github.youndie.toon.draw.EngineFrames
 import io.github.youndie.toon.draw.EngineFrames.f
+import io.github.youndie.toon.draw.ToonRadii
 import io.github.youndie.toon.parity.InkRatio
 import io.github.youndie.toon.parity.SceneCell
 import io.github.youndie.toon.theme.ToonTheme
+import io.github.youndie.toon.tokens.ToonStroke
 import io.github.youndie.toon.tokens.ToonTokens
 import io.github.youndie.toon.tokens.brightCel
 import io.github.youndie.toon.tokens.inkGouacheLight
@@ -120,6 +122,71 @@ class ToonPanelTest {
                 val differ = differing(panel, scene)
                 assertEquals(0, differ, "${tokens.name} $w × $h seed $seed at density $density: pixels off the scene")
             }
+        }
+    }
+
+    @Test
+    fun `the options draw the sheet the design calls with them, and their defaults draw today's`() {
+        // B-102: a banner's chip fill and 3 dp shadow, a tile's radii without a rim, a dot without a shadow.
+        val radii = ToonRadii(22f, 18f, 24f, 17f)
+        for (tokens in listOf(inkGouacheLight, inkGouacheNight, brightCel)) {
+            val c = tokens.colors
+            val cases =
+                listOf(
+                    Triple(c.chipSelected, 3f, Pair(ToonPanelRadii, true)),
+                    Triple(c.warning, 3f, Pair(radii, false)),
+                    Triple(c.primary, 0f, Pair(ToonRadii(6f, 6f, 6f, 6f), false)),
+                )
+            for ((fill, shadow, shape) in cases) {
+                val (r, rim) = shape
+                val panel =
+                    capture(1f) {
+                        PanelOnStage(tokens, 120, 80) {
+                            ToonPanel(it, seed = 7, fill = fill, shadow = shadow.dp, radii = r, rim = rim) {}
+                        }
+                    }
+                val scene =
+                    capture(1f) {
+                        Box(Modifier.testTag(CELL)) {
+                            SceneCell(tokens, 120 + PAD + END, 80 + PAD + END, PAD, PAD) {
+                                toonPanelScene(tokens, 120f, 80f, 7, r, shadow, fill, rim)
+                            }
+                        }
+                    }
+                assertEquals(0, differing(panel, scene), "${tokens.name} $fill shadow $shadow rim $rim")
+                assertEquals(fill, panel[PAD + 60, PAD + 40], "${tokens.name}: the body is filled with $fill")
+            }
+            val defaults =
+                capture(1f) {
+                    PanelOnStage(tokens, 120, 80) {
+                        ToonPanel(
+                            it,
+                            seed = 7,
+                            fill = c.surface,
+                            shadow = (tokens.shape.shadow + ToonStroke.SHADOW_L_EXTRA).dp,
+                        ) {}
+                    }
+                }
+            assertEquals(
+                0,
+                differing(defaults, capture(1f) { PanelOnStage(tokens, 120, 80) { ToonPanel(it, seed = 7) {} } }),
+                "${tokens.name}: the defaults are the paper, the deeper shadow, the sheet's radii and the rim",
+            )
+        }
+    }
+
+    @Test
+    fun `no rim leaves the light band out, and no shadow leaves the shadow out`() {
+        val themes = listOf(inkGouacheLight, inkGouacheNight, brightCel)
+        assertTrue(themes.any { it.colors.rim != null }, "a theme with a rim to leave out")
+        for (tokens in themes) {
+            val rim = tokens.colors.rim
+            val full = toonPanelScene(tokens, 56f, 56f).layers
+            assertEquals(if (rim != null) 4 else 3, full.size, "${tokens.name}: shadow, outline, rim if any, body")
+            val bare = toonPanelScene(tokens, 56f, 56f, shadow = 0f, rim = false).layers
+            assertEquals(2, bare.size, "${tokens.name}: outline and body")
+            assertTrue(rim == null || bare.none { it.color == rim }, "${tokens.name}: no rim")
+            assertEquals(tokens.colors.surface, bare.last().color)
         }
     }
 
