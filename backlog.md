@@ -57,11 +57,12 @@ public ([B-32](docs/backlog/B-32-public-repository-and-publishing.md)).
 
 <!-- BEGIN INDEX -->
 
-## Open (1)
+## Open (2)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-90](docs/backlog/B-90-sidebar-empty-text-wraps-prettily.md) `[ ]` | The sidebar's empty text breaks its lines as the design's does | P2 | S | - |
+| [B-104](docs/backlog/B-104-mutation-survivors.md) `[ ]` | What kaputt's mutants say about five recent fixes | P3 | S | - |
 
 ## Closed (102)
 

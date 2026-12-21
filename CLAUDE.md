@@ -70,6 +70,11 @@ make check          # the documentation gate (docs-bootstrap checkers)
 ./gradlew check     # the code gate, once B-01 has created the build
 ```
 
+**Mutation testing** (kaputt, through sborka's `io.github.youndie.sborka.mutation`) is wired on `toon-core` and inert
+until `mutationTest` is named: `./gradlew --no-configuration-cache :toon-core:mutationTest -Pmutation.targets=desktop`
+mutates the lines changed since `origin/main`; `-Pmutation.since=<rev>` moves the base and
+`-Pmutation.target=<glob>,<glob>` narrows it to files. `@Composable` bodies are not mutated. B-104 holds what it found.
+
 The documentation checkers are docs-bootstrap's, at the version the `uses: youndie/docs-bootstrap@…`
 line in `.github/workflows/check.yaml` pins. The first `make check` fetches that version into
 `.docs-bootstrap/`, and there are no copies under `scripts/`. `make fix` regenerates the backlog
